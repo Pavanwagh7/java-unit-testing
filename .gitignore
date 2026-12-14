@@ -1,0 +1,7 @@
+# Maven build output
+target/
+
+# Eclipse IDE files (optional to ignore, recommended for clean Maven repos)
+.settings/
+.classpath
+.project
