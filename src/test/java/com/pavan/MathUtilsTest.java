@@ -1,5 +1,6 @@
 package com.pavan;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -11,8 +12,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.RepeatedTest;
+import org.junit.jupiter.api.RepetitionInfo;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.TestReporter;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
@@ -30,9 +37,12 @@ import org.junit.jupiter.api.condition.OS;
  * */
 // @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestInstance(TestInstance.Lifecycle.PER_METHOD) // This is default Behavior of JUnit. No need to explicitly write
+@DisplayName("When running MathUtils")
 public class MathUtilsTest {
 	
 	private MathUtils m;
+	private TestInfo testInfo;
+	private TestReporter testReporter;
 	
 //	@Test
 //	void test () {
@@ -55,9 +65,15 @@ public class MathUtilsTest {
 	} 
 	
 	@BeforeEach
-	void init () {
+	void init (TestInfo testInfo,TestReporter testReporter) {
+		this.testInfo = testInfo;
+		this.testReporter = testReporter;
+		
 		System.out.println("This method runs before each test method.");
 		m = new MathUtils();
+		
+		/* Report in JUnit window */
+		testReporter.publishEntry("Running " + testInfo.getDisplayName() + " with tags " + testInfo.getTags());
 	}
 	
 	@AfterEach
@@ -78,17 +94,32 @@ public class MathUtilsTest {
 	static void clean () {
 		System.out.println("This method Runs after all the test methods are executed. Hence, @AfterAll method must be static");
 	}
+	
+	@Nested
+	@DisplayName("add method")
+	@Tag("Math")
+	class AddTest {
+		@Test
+		@DisplayName("when adding two positive numbers")
+		void addPositiveTest() {
+			int result = m.add(3, 3);
+			assertEquals(6, result,"should return right sum");
+		}
 		
-	@Test
-	@DisplayName("Should add two integer values")
-	void addTest() {
-		int result = m.add(3, 3);
-		assertEquals(6, result,"add() method should add two integers");
+		@Test
+		@DisplayName("when adding two negative numbers")
+		void addNegativeTest() {
+			int expected = -6;
+			int result = m.add(-3, -3);
+			assertEquals(expected, result,() -> "should return sum = " + expected + " but returned " + result);
+											// Supplier						
+		}
 	}
 	
 	@Test
 //	@EnabledOnOs(OS.LINUX) // This test will be disabled if the OS is other than LINUX
 	@DisplayName("Should throw ArithmeticException when divided by zero")
+	@Tag("Math")
 	void divisionWithZeroTest () {
 //		boolean isServerUp = false; // Say there is some implementation and we get the result if server is up or down
 //		// If server is down or isServerUp = false, JUnit skips the test
@@ -98,26 +129,51 @@ public class MathUtilsTest {
 	
 	@Test 
 	@DisplayName("Should return area of the circle when radius is passed")
+	@Tag("Circle")
 	void calculateCircleAreaTest () {
 		assertEquals(314.1592653589793, m.calculateCircleArea(10),"Should return the Area of circle");
 	}
 	
 	@Test
-	@DisplayName("Should Subtract two integers")
+	@DisplayName("Subtract method")
+	@Tag("Math")
 	void subtractionTest() {
+		/* Prints message in the console */
+		//System.out.println("Running " + testInfo.getDisplayName() + " with tags " + testInfo.getTags());
+		
+		assertAll (
+				() -> assertEquals(3,m.subtraction(5, 2)),
+				() -> assertEquals(0,m.subtraction(0, 0)),
+				() -> assertEquals(-5,m.subtraction(-10, -5))
+				);
 		assertEquals (4,m.subtraction(8, 4),"this method subtracts two numbers.");
 	}
 	
 	@Test
-	@DisplayName("Should multiply two integers")
+	@DisplayName("multiplly method")
+	@Tag("Math")
 	void multiplicationTest() {
-		assertEquals (32,m.multiplication(8, 4),"this method multiplies two numbers.");
+		// assertEquals (32,m.multiplication(8, 4),"this method multiplies two numbers.");
+		
+		/* When we have to run multiple assertions use assertAll */
+		assertAll(
+				() -> assertEquals(10,m.multiplication(5, 2)),
+				() -> assertEquals(0,m.multiplication(5, 0)),
+				() -> assertEquals(-5,m.multiplication(5, -1))
+				);
 	}
 	
-	@Test
+	@RepeatedTest(5)
 	@DisplayName("Division")
-	void divisionTest() {
-		assertEquals (2,m.division(8, 4),"this method performs division.");
+	@Tag("Math")
+	void divisionTest(RepetitionInfo repetitionInfo) {
+		if (repetitionInfo.getCurrentRepetition() == 3) {
+			// Do this
+		}
+		else {
+			assertEquals (2,m.division(8, 4),"this method performs division.");
+		}
+		// You can have your own login according to the needs of the project
 	}
 	
 	@Test
