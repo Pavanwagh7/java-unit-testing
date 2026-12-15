@@ -173,7 +173,7 @@ public class MathUtilsTest {
 		else {
 			assertEquals (2,m.division(8, 4),"this method performs division.");
 		}
-		// You can have your own login according to the needs of the project
+		// You can have your own logic according to the needs of the project
 	}
 	
 	@Test
